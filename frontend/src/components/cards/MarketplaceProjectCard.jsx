@@ -20,7 +20,7 @@ function MarketplaceProjectCard({ item }) {
         <h2 className="h5">{item.title}</h2>
         <p className="dm-muted small">{item.short_description || item.description}</p>
         <div className="d-flex flex-wrap gap-1 mb-4">{(item.technologies || []).map((technology) => <TechnologyBadge key={technology}>{technology}</TechnologyBadge>)}</div>
-        <div className="d-flex align-items-center justify-content-between gap-2 mt-auto">
+        <div className="dm-market-card__purchase-row d-flex align-items-center justify-content-between gap-2 mt-auto">
           {hasPrice(item) ? (
             <span className="dm-price-block">
               {item.compare_at_price && Number(item.compare_at_price) > Number(item.price) && (
@@ -32,7 +32,7 @@ function MarketplaceProjectCard({ item }) {
           ) : (
             <span className="dm-muted small">Price unavailable</span>
           )}
-          <div className="d-flex gap-2">
+          <div className="dm-market-card__actions d-flex gap-2">
             <Link to={`/projects/${item.slug || item.id}`}><SecondaryButton>Details</SecondaryButton></Link>
             {hasPrice(item) && (
               <button className="dm-btn dm-btn--primary" onClick={() => buyNow({ type: 'project', id: item.id })} type="button">

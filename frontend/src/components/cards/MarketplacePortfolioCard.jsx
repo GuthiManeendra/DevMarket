@@ -154,7 +154,7 @@ function MarketplacePortfolioCard({ item }) {
           ))}
         </div>
 
-        <div className="d-flex align-items-center justify-content-between gap-2 mt-auto">
+        <div className="dm-market-card__purchase-row d-flex align-items-center justify-content-between gap-2 mt-auto">
           <span className="dm-price-block">
             {item.compare_at_price && Number(item.compare_at_price) > Number(item.base_price) && (
               <span className="dm-price-compare"><PriceDisplay amount={item.compare_at_price} /></span>
@@ -162,7 +162,7 @@ function MarketplacePortfolioCard({ item }) {
             <PriceDisplay amount={item.base_price} />
           </span>
 
-          <div className="d-flex gap-2">
+          <div className="dm-market-card__actions d-flex gap-2">
             {liveDemo && (
               <a
                 className="dm-btn dm-btn--secondary"

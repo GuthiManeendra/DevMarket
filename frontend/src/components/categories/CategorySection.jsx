@@ -20,7 +20,13 @@ function CategorySection() {
         <div className="row g-3">
           {categories.length > 0 ? categories.map((category) => (
             <div className="col-6 col-md-4 col-lg-3" key={category.id}>
-              <CategoryCard icon={<FaCode size={22} />} name={category.name} description={category.description || 'Explore projects in this technology domain.'} />
+              <CategoryCard
+                categorySlug={category.slug}
+                description={category.description || 'Explore projects in this technology domain.'}
+                flippable
+                icon={<FaCode size={22} />}
+                name={category.name}
+              />
             </div>
           )) : <div className="col-12"><div className="dm-card p-4"><p className="dm-muted mb-0">Project categories will appear here when the catalog is available.</p></div></div>}
         </div>

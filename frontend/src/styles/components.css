@@ -70,8 +70,13 @@
   font-weight: 700;
   gap: 0.5rem;
   justify-content: center;
+  line-height: 1.35;
+  max-width: 100%;
   min-height: 2.75rem;
+  min-width: 0;
   padding: 0.625rem 1rem;
+  text-align: center;
+  white-space: normal;
   cursor: pointer;
 }
 
@@ -466,7 +471,12 @@
   font-size: 0.82rem;
   font-weight: 700;
   gap: 0.35rem;
+  line-height: 1.35;
+  max-width: 100%;
+  min-height: 2.75rem;
+  min-width: 0;
   padding: 0.5rem 0.95rem;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -483,5 +493,6 @@
   .dm-buy-now-btn {
     flex: 1 1 auto;
     justify-content: center;
+    white-space: normal;
   }
 }
