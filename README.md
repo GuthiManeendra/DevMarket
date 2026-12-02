@@ -93,6 +93,12 @@ GET http://127.0.0.1:8000/api/health/
 
 The endpoint returns `database: "connected"` only after Django successfully opens the configured database connection. It returns HTTP 503 when the database is unavailable.
 
+## Website AI assistant
+
+The floating chat assistant uses a server-side AI provider key and stores
+inquiries only after visitor consent. Configure the provider, migrate, and review
+inquiries in Django Admin as described in [docs/ai-agent.md](docs/ai-agent.md).
+
 ## Troubleshooting
 
 - **`npm` is blocked in PowerShell:** use `npm.cmd` instead, for example `npm.cmd install`.

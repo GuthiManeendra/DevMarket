@@ -21,6 +21,7 @@ urlpatterns = [
     path('api/auth/', include('apps.core.auth_urls')),
 
     # Existing APIs
+    path('api/assistant/', include('apps.ai_agent.urls')),
     path('api/', include('apps.core.urls')),
     path('api/projects/', include('apps.products.urls')),
     path('api/pricing/', include('apps.pricing.urls')),

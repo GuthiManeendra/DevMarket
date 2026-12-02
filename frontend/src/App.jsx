@@ -11,6 +11,7 @@ import {
 import MarketplaceProvider from './context/MarketplaceProvider'
 import useMarketplace from './context/useMarketplace'
 import AnalyticsTracker from './components/seo/AnalyticsTracker'
+import SiteAssistantWidget from './components/ai-agent/SiteAssistantWidget'
 
 import { PageTransition, AnimatedRoutes } from './components/animations/PageTransition'
 
@@ -228,6 +229,7 @@ function App() {
         <AnimatedRoutes>
           <AppRoutes />
         </AnimatedRoutes>
+        <SiteAssistantWidget />
       </BrowserRouter>
     </MarketplaceProvider>
   )

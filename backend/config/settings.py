@@ -111,6 +111,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
 
     'apps.core',
+    'apps.ai_agent',
     'apps.products',
     'apps.pricing',
     'apps.portfolios',
@@ -298,7 +299,19 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.TokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
+
+    'DEFAULT_THROTTLE_RATES': {
+        'ai_chat': '20/hour',
+        'ai_lead': '5/hour',
+    },
 }
+
+AI_AGENT_API_KEY = os.getenv('AI_AGENT_API_KEY', '')
+AI_AGENT_API_URL = os.getenv(
+    'AI_AGENT_API_URL',
+    'https://api.openai.com/v1/chat/completions',
+)
+AI_AGENT_MODEL = os.getenv('AI_AGENT_MODEL', 'gpt-4o-mini')
 
 
 # --------------------------------------------------
