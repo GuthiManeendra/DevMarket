@@ -497,6 +497,48 @@
   color: #ffffff;
 }
 
+.dm-cart-shower {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 10001;
+}
+
+.dm-cart-shower__particle {
+  animation: dm-cart-shower-fall var(--dm-cart-shower-duration) linear var(--dm-cart-shower-delay) infinite;
+  color: var(--dm-cart-shower-color);
+  font-size: var(--dm-cart-shower-size);
+  left: var(--dm-cart-shower-x);
+  position: absolute;
+  top: -1.5rem;
+}
+
+.dm-cart-shower__particle svg {
+  display: block;
+}
+
+@keyframes dm-cart-shower-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -1rem, 0) rotate(0deg);
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dm-cart-shower-drift), calc(100vh + 4rem), 0) rotate(var(--dm-cart-shower-rotation));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-cart-shower {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    Project Detail Modal
    ========================================================================== */
@@ -1120,46 +1162,6 @@
   background: rgba(255, 255, 255, 0.08);
   color: #cbd5e1;
   font-weight: 700;
-}
-
-/* Category Sidebar Navigation Links */
-.dm-category-nav-link {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 0.5rem;
-  color: #94a3b8;
-  padding: 0.55rem 0.85rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  width: 100%;
-  cursor: pointer;
-}
-
-.dm-category-nav-link:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #ffffff;
-}
-
-.dm-category-nav-link.active {
-  background: rgba(52, 224, 161, 0.15);
-  border-color: rgba(52, 224, 161, 0.3);
-  color: #38bdf8;
-  font-weight: 600;
-}
-
-.dm-cat-count-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.15rem 0.5rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
-}
-
-.dm-category-nav-link.active .dm-cat-count-badge {
-  background: #34e0a1;
-  color: #ffffff;
 }
 
 .dm-select-styled {

@@ -1,10 +1,12 @@
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { motion } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import {
   FaArrowRight,
   FaBolt,
   FaLayerGroup,
+  FaStar,
 } from 'react-icons/fa'
 import { formatInr } from '../../utils/currency'
 import useMarketplace from '../../context/useMarketplace'
@@ -12,11 +14,26 @@ import { useFlyingCartAnimation } from '../../hooks/useFlyingCartAnimation'
 import { ScrollReveal } from '../animations/ScrollReveal'
 import { toast } from '../../utils/toastBus'
 
+const cartShowerColors = ['#34e0a1', '#a78bfa', '#22d3ee', '#fbbf24', '#ffffff']
+const cartShowerParticles = Array.from({ length: 28 }, (_, index) => ({
+  id: index,
+  x: `${(index * 37) % 100}%`,
+  delay: `${((index * 13) % 18) / 10}s`,
+  duration: `${2.6 + ((index * 3) % 7) * 0.35}s`,
+  drift: `${((index * 19) % 120) - 60}px`,
+  rotation: `${(index * 137) % 540}deg`,
+  size: `${8 + (index % 4) * 2}px`,
+  color: cartShowerColors[index % cartShowerColors.length],
+}))
+
 function PremiumProjectCard({ project, index, onBuyNow }) {
   const { addToCart } = useMarketplace()
   const { animateFlyToCart } = useFlyingCartAnimation()
   const [isAddingToCart, setIsAddingToCart] = useState(false)
+  const [cartShower, setCartShower] = useState(null)
   const thumbnailRef = useRef(null)
+  const cartShowerTimerRef = useRef(null)
+  const cartShowerIdRef = useRef(0)
   const {
     id,
     number,
@@ -47,6 +64,20 @@ function PremiumProjectCard({ project, index, onBuyNow }) {
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 })
   const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 })
 
+  useEffect(() => () => {
+    if (cartShowerTimerRef.current) {
+      clearTimeout(cartShowerTimerRef.current)
+    }
+  }, [])
+
+  const showCartShower = () => {
+    setCartShower({ id: ++cartShowerIdRef.current })
+    if (cartShowerTimerRef.current) {
+      clearTimeout(cartShowerTimerRef.current)
+    }
+    cartShowerTimerRef.current = setTimeout(() => setCartShower(null), 7000)
+  }
+
   const handleMouseMove = (e) => {
     if (!cardRef.current) return
     const rect = cardRef.current.getBoundingClientRect()
@@ -73,12 +104,14 @@ function PremiumProjectCard({ project, index, onBuyNow }) {
   }
 
   const handleAddToCart = async () => {
+    let addingAfterAnimation = false
     try {
       setIsAddingToCart(true)
 
       // Get cart icon element
       const cartIcon = document.querySelector('a[aria-label="Cart"]')
       if (!cartIcon) {
+        showCartShower()
         await addToCart(project)
         return
       }
@@ -111,16 +144,24 @@ function PremiumProjectCard({ project, index, onBuyNow }) {
 
       // Start animation
       animateFlyToCart(thumbnailRef.current, cartIcon, iconImage, async () => {
-        await addToCart(project)
+        showCartShower()
+        try {
+          await addToCart(project)
+        } catch (error) {
+          console.error('Failed to add to cart:', error)
+          toast('Failed to add to cart. Please try again.', 'error')
+        } finally {
+          setIsAddingToCart(false)
+        }
       })
+      addingAfterAnimation = true
     } catch (error) {
       console.error('Failed to add to cart:', error)
       toast('Failed to add to cart. Please try again.', 'error')
     } finally {
-      // Delay state reset to allow animation to complete
-      setTimeout(() => {
+      if (!addingAfterAnimation) {
         setIsAddingToCart(false)
-      }, 800)
+      }
     }
   }
 
@@ -131,17 +172,17 @@ function PremiumProjectCard({ project, index, onBuyNow }) {
         whileHover={{ y: -4 }}
         transition={{ duration: 0.3 }}
       >
-      <div
-        className="dm-project-card"
-        onMouseLeave={handleMouseLeave}
-        onMouseMove={handleMouseMove}
-        ref={cardRef}
-        style={{
-          transform: `perspective(1000px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) scale3d(${
-            tilt.rotateX || tilt.rotateY ? 1.015 : 1
-          }, ${tilt.rotateX || tilt.rotateY ? 1.015 : 1}, 1)`,
-        }}
-      >
+        <div
+          className="dm-project-card"
+          onMouseLeave={handleMouseLeave}
+          onMouseMove={handleMouseMove}
+          ref={cardRef}
+          style={{
+            transform: `perspective(1000px) rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) scale3d(${
+              tilt.rotateX || tilt.rotateY ? 1.015 : 1
+            }, ${tilt.rotateX || tilt.rotateY ? 1.015 : 1}, 1)`,
+          }}
+        >
         {/* Specular Glare Layer */}
         <div
           className="dm-card-glare"
@@ -266,7 +307,33 @@ function PremiumProjectCard({ project, index, onBuyNow }) {
             </button>
           )}
         </div>
-      </div>
+        </div>
+        {cartShower && createPortal(
+          <div
+            aria-hidden="true"
+            className="dm-cart-shower"
+            key={cartShower.id}
+          >
+            {cartShowerParticles.map(({ id, ...particleStyle }) => (
+              <span
+                className="dm-cart-shower__particle"
+                key={id}
+                style={{
+                  '--dm-cart-shower-x': particleStyle.x,
+                  '--dm-cart-shower-delay': particleStyle.delay,
+                  '--dm-cart-shower-duration': particleStyle.duration,
+                  '--dm-cart-shower-drift': particleStyle.drift,
+                  '--dm-cart-shower-rotation': particleStyle.rotation,
+                  '--dm-cart-shower-size': particleStyle.size,
+                  '--dm-cart-shower-color': particleStyle.color,
+                }}
+              >
+                <FaStar />
+              </span>
+            ))}
+          </div>,
+          document.body
+        )}
       </motion.div>
     </ScrollReveal>
   )

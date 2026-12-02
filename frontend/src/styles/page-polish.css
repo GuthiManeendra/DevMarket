@@ -78,19 +78,6 @@ select.dm-input option { background: var(--dm-bg-surface); color: var(--dm-ink);
   position: sticky;
   top: 6rem;
 }
-.dm-category-nav-link {
-  border-radius: var(--dm-radius-sm);
-  color: var(--dm-ink-soft);
-  padding: 0.45rem 0.6rem;
-  transition: background var(--dm-transition), color var(--dm-transition);
-}
-.dm-category-nav-link:hover { background: rgba(52, 224, 161, 0.08); color: var(--dm-white); }
-.dm-category-nav-link.active {
-  background: rgba(52, 224, 161, 0.14);
-  color: var(--dm-mint);
-  font-weight: 600;
-}
-
 /* Search bar: mint icon + glass */
 .dm-search-bar {
   backdrop-filter: blur(10px);

@@ -16,7 +16,6 @@ import { PageHeader } from '../components/common/PageHeader'
 import PaymentMethodPicker, { getRazorpayMethod } from '../components/payment/PaymentMethodPicker'
 import PaymentSuccessCelebration from '../components/payment/PaymentSuccessCelebration'
 import {
-  PaymentConfirmedScreen,
   PaymentFailureScreen,
   PaymentPendingScreen,
   PaymentVerifyingScreen,
@@ -382,25 +381,6 @@ function CheckoutPage() {
 
   // --- Success State (celebration runs once per order) ---
   if (paymentState === 'success' && verifiedResult) {
-    const celebrateKey = `dm_celebrated_${verifiedResult.orderNumber}`
-    const alreadyCelebrated = window.sessionStorage.getItem(celebrateKey)
-    if (!alreadyCelebrated) {
-      window.sessionStorage.setItem(celebrateKey, '1')
-    }
-
-    if (alreadyCelebrated) {
-      return (
-        <>
-          <SEO noindex title="Order confirmed" />
-          <PaymentConfirmedScreen
-            dashboardTo="/"
-            transaction={verifiedResult}
-            viewPurchaseTo={purchasePath}
-          />
-        </>
-      )
-    }
-
     return (
       <>
         <SEO noindex title="Order confirmed" />

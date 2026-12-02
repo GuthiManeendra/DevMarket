@@ -32,12 +32,17 @@ export function useFlyingCartAnimation() {
     // Get positions
     const startRect = startElement.getBoundingClientRect()
     const targetRect = targetElement.getBoundingClientRect()
+    const targetIsVisible = targetRect.width > 0 && targetRect.height > 0
 
     // Calculate start and end positions
     const startX = startRect.left + startRect.width / 2
     const startY = startRect.top + startRect.height / 2
-    const endX = targetRect.left + targetRect.width / 2
-    const endY = targetRect.top + targetRect.height / 2
+    const endX = targetIsVisible
+      ? targetRect.left + targetRect.width / 2
+      : Math.max(24, window.innerWidth - 32)
+    const endY = targetIsVisible
+      ? targetRect.top + targetRect.height / 2
+      : 32
 
     // Create flying element
     const flyingElement = document.createElement('div')
@@ -72,7 +77,7 @@ export function useFlyingCartAnimation() {
 
     // Bounce animation function for cart icon
     const animateCartBounce = () => {
-      if (currentAnimationId !== animationIdRef.current) return
+      if (!targetIsVisible || currentAnimationId !== animationIdRef.current) return
 
       targetElement.style.transition = 'transform 0.15s ease-out'
       targetElement.style.transform = 'scale(1.3)'
@@ -96,6 +101,7 @@ export function useFlyingCartAnimation() {
 
     // Animate badge scale
     const animateBadgeScale = () => {
+      if (!targetIsVisible) return
       const badge = targetElement.querySelector('.dm-cart-badge')
       if (badge && currentAnimationId === animationIdRef.current) {
         badge.style.transition = 'transform 0.2s ease-out'

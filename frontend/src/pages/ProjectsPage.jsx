@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   FaArrowRight,
-  FaFilter,
   FaSearch,
   FaSlidersH,
   FaTimes,
@@ -116,16 +115,6 @@ function ProjectsPage() {
     return () => controller.abort()
   }, [categoryParam, debouncedQuery, difficulty, maxPrice, minPrice, page, sort, technology])
 
-  const handleCategorySelect = (slug) => {
-    setPage(1)
-    if (!slug) {
-      searchParams.delete('category')
-      setSearchParams(searchParams)
-    } else {
-      setSearchParams({ category: slug })
-    }
-  }
-
   const handleClearFilters = () => {
     setQuery('')
     setDebouncedQuery('')
@@ -201,25 +190,7 @@ function ProjectsPage() {
                   )}
                 </div>
 
-                {/* 1. Category Dropdown */}
-                <div className="mb-4">
-                  <label className="form-label fw-bold text-light d-flex align-items-center gap-2" htmlFor="category-dropdown-select">
-                    <FaFilter size={12} className="text-info" /> Category
-                  </label>
-                  <select
-                    className="dm-input dm-select-styled w-100"
-                    id="category-dropdown-select"
-                    onChange={(e) => handleCategorySelect(e.target.value)}
-                    value={categoryParam}
-                  >
-                    <option value="">All Categories</option>
-                    {categories.map((cat) => (
-                      <option key={cat.slug} value={cat.slug}>{cat.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* 2. Sort Dropdown */}
+                {/* Sort Dropdown */}
                 <div className="mb-4">
                   <label className="form-label fw-bold text-light" htmlFor="sort-filter-select">
                     Sort By
@@ -236,7 +207,7 @@ function ProjectsPage() {
                   </select>
                 </div>
 
-                {/* 3. Difficulty */}
+                {/* Difficulty */}
                 <div className="mb-4">
                   <label className="form-label fw-bold text-light" htmlFor="difficulty-select">
                     Difficulty
@@ -253,7 +224,7 @@ function ProjectsPage() {
                   </select>
                 </div>
 
-                {/* 4. Price Range */}
+                {/* Price Range */}
                 <div className="mb-4">
                   <label className="form-label fw-bold text-light">Price Range (₹)</label>
                   <div className="row g-2">
@@ -280,7 +251,7 @@ function ProjectsPage() {
                   </div>
                 </div>
 
-                {/* 5. Technology */}
+                {/* Technology */}
                 <div className="mb-4">
                   <label className="form-label fw-bold text-light" htmlFor="technology-input">
                     Technology
@@ -294,31 +265,6 @@ function ProjectsPage() {
                   />
                 </div>
 
-                {/* Quick Category Navigation */}
-                <div className="dm-category-list-nav mt-4 pt-3 border-top border-secondary border-opacity-25">
-                  <label className="form-label fw-bold text-light small text-uppercase mb-2">
-                    Quick Category Filter
-                  </label>
-                  <div className="d-flex flex-column gap-1">
-                    <button
-                      className={`dm-category-nav-link text-start ${!categoryParam ? 'active' : ''}`}
-                      onClick={() => handleCategorySelect('')}
-                      type="button"
-                    >
-                      <span>All Categories</span>
-                    </button>
-                    {categories.map((cat) => (
-                      <button
-                        className={`dm-category-nav-link text-start ${categoryParam === cat.slug ? 'active' : ''}`}
-                        key={cat.slug}
-                        onClick={() => handleCategorySelect(cat.slug)}
-                        type="button"
-                      >
-                        <span>{cat.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </aside>
             </div>
 

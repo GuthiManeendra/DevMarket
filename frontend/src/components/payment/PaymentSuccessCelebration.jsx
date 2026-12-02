@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { FaEye, FaLock, FaShoppingBag, FaThLarge } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
 import { formatInr } from '../../utils/currency'
@@ -74,15 +74,11 @@ function Confetti({ seed }) {
 }
 
 function PaymentSuccessCelebration({ transaction, viewPurchaseTo = '/projects', dashboardTo = '/' }) {
-  const [animationStarted, setAnimationStarted] = useState(false)
-  const hasAnimated = useRef(false)
+  const [animationStarted, setAnimationStarted] = useState(true)
 
-  // Only start animation once per component mount
   useEffect(() => {
-    if (!hasAnimated.current) {
-      hasAnimated.current = true
-      setAnimationStarted(true)
-    }
+    const timerId = window.setTimeout(() => setAnimationStarted(false), 7000)
+    return () => window.clearTimeout(timerId)
   }, [])
 
   // Optimize particle counts based on device and motion preference
@@ -95,46 +91,55 @@ function PaymentSuccessCelebration({ transaction, viewPurchaseTo = '/projects', 
 
   const notes = useMemo(
     () =>
-      Array.from({ length: noteCount }, (_, index) => ({
-        key: `note-${index}`,
-        x: rand(0, 96),
-        size: rand(48, 92),
-        duration: rand(4.5, 7.8),
-        delay: rand(0.8, 2.8),
-        sway: rand(-8, 8),
-        spin: rand(240, 600),
-        tone: Math.random() > 0.35 ? 'green' : 'gold',
-        serial: Math.floor(Math.random() * 900000 + 100000),
-      })),
+      Array.from({ length: noteCount }, (_, index) => {
+        const delay = rand(0, 3.5)
+        return {
+          key: `note-${index}`,
+          x: rand(0, 96),
+          size: rand(48, 92),
+          duration: 7 - delay,
+          delay,
+          sway: rand(-8, 8),
+          spin: rand(240, 600),
+          tone: Math.random() > 0.35 ? 'green' : 'gold',
+          serial: Math.floor(Math.random() * 900000 + 100000),
+        }
+      }),
     [noteCount]
   )
 
   const particles = useMemo(
     () =>
-      Array.from({ length: particleCount }, (_, index) => ({
-        key: `particle-${index}`,
-        x: rand(0, 98),
-        size: rand(4, 12),
-        duration: rand(5.5, 9.5),
-        delay: rand(0.3, 3.5),
-        drift: rand(-7, 7),
-        tone: pick(['gold', 'emerald']),
-      })),
+      Array.from({ length: particleCount }, (_, index) => {
+        const delay = rand(0, 3.5)
+        return {
+          key: `particle-${index}`,
+          x: rand(0, 98),
+          size: rand(4, 12),
+          duration: 7 - delay,
+          delay,
+          drift: rand(-7, 7),
+          tone: pick(['gold', 'emerald']),
+        }
+      }),
     [particleCount]
   )
 
   const confetti = useMemo(
     () =>
-      Array.from({ length: confettiCount }, (_, index) => ({
-        key: `confetti-${index}`,
-        x: rand(0, 98),
-        size: rand(5, 10),
-        duration: rand(4, 7),
-        delay: rand(1, 4),
-        sway: rand(-7, 7),
-        spin: rand(360, 780),
-        color: pick(['#34d399', '#f5c542', '#a7f3d0', '#ffffff', '#60a5fa']),
-      })),
+      Array.from({ length: confettiCount }, (_, index) => {
+        const delay = rand(0, 3.5)
+        return {
+          key: `confetti-${index}`,
+          x: rand(0, 98),
+          size: rand(5, 10),
+          duration: 7 - delay,
+          delay,
+          sway: rand(-7, 7),
+          spin: rand(360, 780),
+          color: pick(['#34d399', '#f5c542', '#a7f3d0', '#ffffff', '#60a5fa']),
+        }
+      }),
     [confettiCount]
   )
 
