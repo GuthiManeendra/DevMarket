@@ -302,6 +302,29 @@
   .dm-page-header { padding-block: 2.5rem 2rem; }
   .dm-page-header h1 { font-size: 2.5rem; }
   .dm-search-bar { max-width: none; width: 100%; }
+  .dm-market-card__purchase-row {
+    align-items: stretch !important;
+    flex-wrap: wrap;
+  }
+  .dm-market-card__purchase-row > .dm-price-block,
+  .dm-market-card__purchase-row > .dm-muted {
+    flex: 1 1 100%;
+  }
+  .dm-market-card__actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .dm-market-card__actions > a,
+  .dm-market-card__actions > button {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .dm-market-card__actions > a {
+    display: flex;
+  }
+  .dm-market-card__actions .dm-btn {
+    width: 100%;
+  }
   .dm-filter-sidebar {
     position: static;
     max-height: none;

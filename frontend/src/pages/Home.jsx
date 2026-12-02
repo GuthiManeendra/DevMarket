@@ -12,6 +12,7 @@ import SiteShell from '../layouts/SiteShell'
 import SEO from '../components/seo/SEO'
 import { organizationJsonLd, websiteJsonLd } from '../utils/seo'
 import { ScrollReveal } from '../components/animations/ScrollReveal'
+import HomeNeuralField from '../components/home/HomeNeuralField'
 
 function Home() {
   return (
@@ -22,7 +23,8 @@ function Home() {
         path="/"
         title="Marketplace for Developer Projects & Portfolio Templates"
       />
-      <main>
+      <main className="dm-home-page">
+        <HomeNeuralField />
         <HeroSection />
         <ScrollReveal once={true}>
           <CategorySection />
