@@ -11,6 +11,7 @@ import {
 } from '../common/ProductTools'
 import { SecondaryButton } from '../common/Buttons'
 import { toast } from '../../utils/toastBus'
+import { getPortfolioPreviewImage } from '../../utils/portfolioPreview'
 import { useFlyingCartAnimation } from '../../hooks/useFlyingCartAnimation'
 import { ScrollReveal } from '../animations/ScrollReveal'
 
@@ -33,10 +34,7 @@ function MarketplacePortfolioCard({ item }) {
   ].filter(Boolean)
 
   const previews = item.previews || []
-
-  const imagePreview = previews.find(
-    (preview) => preview.thumbnail_image
-  )
+  const portfolioImage = getPortfolioPreviewImage(item)
 
   const liveDemo = previews.find(
     (preview) =>
@@ -56,8 +54,7 @@ function MarketplacePortfolioCard({ item }) {
       }
 
       // Get the preview image if available
-      const imagePreview = previews.find((preview) => preview.thumbnail_image)
-      const imageSrc = imagePreview?.thumbnail_image || createPlaceholderImage(item.title)
+      const imageSrc = portfolioImage || createPlaceholderImage(item.title)
 
       // Start animation
       animateFlyToCart(previewRef.current, cartIcon, imageSrc, async () => {
@@ -106,9 +103,9 @@ function MarketplacePortfolioCard({ item }) {
         transition={{ duration: 0.3 }}
       >
       <div className="dm-portfolio-preview__screen dm-market-card__preview" ref={previewRef}>
-        {imagePreview ? (
+        {portfolioImage ? (
           <img
-            src={imagePreview.thumbnail_image}
+            src={portfolioImage}
             alt={`${item.title} portfolio preview`}
             className="w-100 h-100"
             style={{ objectFit: 'cover' }}

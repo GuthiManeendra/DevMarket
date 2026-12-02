@@ -13,6 +13,7 @@ import SEO from '../components/seo/SEO'
 import { absoluteUrl, breadcrumbJsonLd } from '../utils/seo'
 import { trackEvent } from '../utils/analytics'
 import { toast } from '../utils/toastBus'
+import { getPortfolioPreviewImage } from '../utils/portfolioPreview'
 
 function PortfolioDetailsPage() {
   const { id } = useParams()
@@ -31,7 +32,7 @@ function PortfolioDetailsPage() {
   const seoData = useMemo(() => {
     if (!item) return null
     const canonicalPath = `/portfolios/${item.slug || id}`
-    const previewImage = item.previews?.find((preview) => preview.thumbnail_image)?.thumbnail_image
+    const previewImage = getPortfolioPreviewImage(item)
     const hasPrice = item.base_price !== null && item.base_price !== undefined && item.base_price !== ''
 
     const productLd = {
@@ -99,8 +100,7 @@ function PortfolioDetailsPage() {
       }
 
       // Get the preview image if available
-      const imagePreview = item.previews?.find((preview) => preview.thumbnail_image)
-      const imageSrc = imagePreview?.thumbnail_image || createPlaceholderImage(item.title)
+      const imageSrc = getPortfolioPreviewImage(item) || createPlaceholderImage(item.title)
 
       // Start animation
       animateFlyToCart(previewRef.current, cartIcon, imageSrc, async () => {
@@ -144,6 +144,7 @@ function PortfolioDetailsPage() {
   if (error) return <SiteShell><SEO noindex title="Portfolio unavailable" /><main className="dm-section"><div className="dm-container"><EmptyState description={error} title="Portfolio unavailable" /></div></main></SiteShell>
   if (!item) return <SiteShell><SEO noindex title="Loading portfolio" /><main className="dm-section"><div className="dm-container"><EmptyState description="Loading the published portfolio details." title="Loading portfolio" /></div></main></SiteShell>
   const technologies = [item.frontend_technology, item.backend_technology, ...(item.programming_languages || []), ...(item.frameworks || []), ...(item.libraries || []), ...(item.animation_technology || [])].filter(Boolean)
+  const portfolioPreviewImage = getPortfolioPreviewImage(item)
   const screenshots = item.previews?.filter((preview) => ['screenshot', 'image_gallery'].includes(preview.preview_type)) || []
   return (
     <SiteShell>
@@ -162,7 +163,17 @@ function PortfolioDetailsPage() {
           <Breadcrumb items={[{ label: 'Portfolio store', to: '/portfolios' }, { label: item.title }]} />
           <div className="row g-5 mt-1 align-items-start">
             <div className="col-lg-7">
-              <div className="dm-gallery-main" ref={previewRef}><span className="dm-preview-label">Protected portfolio preview</span>{item.previews?.find((preview) => preview.preview_type === 'live_demo')?.preview_url ? <a className="dm-btn dm-btn--primary" href={item.previews.find((preview) => preview.preview_type === 'live_demo').preview_url} rel="noreferrer" target="_blank">Open live demo</a> : <span className="dm-gallery-main__word">Portfolio</span>}</div>
+              <div className="dm-gallery-main" ref={previewRef}>
+                {portfolioPreviewImage ? (
+                  <img alt={`${item.title} portfolio preview`} className="dm-gallery-main__image" src={portfolioPreviewImage} />
+                ) : (
+                  <span className="dm-gallery-main__word">Portfolio</span>
+                )}
+                <span className="dm-preview-label">Protected portfolio preview</span>
+                {item.previews?.find((preview) => preview.preview_type === 'live_demo')?.preview_url && (
+                  <a className="dm-btn dm-btn--primary" href={item.previews.find((preview) => preview.preview_type === 'live_demo').preview_url} rel="noreferrer" target="_blank">Open live demo</a>
+                )}
+              </div>
               {screenshots.length > 0 && <div className="row g-3 mt-1">{screenshots.map((preview) => <div className="col-4" key={preview.id}>{preview.thumbnail_image ? <img alt={preview.description || item.title} className="img-fluid rounded" src={preview.thumbnail_image} /> : <div className="dm-gallery-thumb" />}</div>)}</div>}
             </div>
             <div className="col-lg-5">
