@@ -1,0 +1,218 @@
+/* Disable all animations when in blurred mode */
+body.blurred-mode *,
+body.blurred-mode *::before,
+body.blurred-mode *::after {
+  animation: none !important;
+  transition: none !important;
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+}
+
+/* Blurred content wrapper */
+.blurred-content {
+  filter: blur(4px);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.6;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.blurred-content * {
+  pointer-events: none !important;
+}
+
+/* Blurred Preview Overlay Styles */
+.blurred-preview-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Blur overlay */
+.blur-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(11, 15, 20, 0.6);
+  pointer-events: auto;
+}
+
+/* Content message */
+.preview-message {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 2rem;
+  max-width: 500px;
+  pointer-events: auto;
+}
+
+.preview-icon {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 2rem;
+  background: var(--dm-gradient);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  animation: iconPulse 2s ease-in-out infinite;
+  box-shadow: 0 0 30px rgba(52, 224, 161, 0.3);
+}
+
+.preview-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--dm-white);
+  margin: 0 0 1rem 0;
+  background: var(--dm-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.preview-description {
+  font-size: 1.1rem;
+  color: var(--dm-ink-soft);
+  margin: 0 0 2rem 0;
+  line-height: 1.6;
+}
+
+/* Feature list */
+.preview-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--dm-ink-soft);
+  font-size: 0.9rem;
+}
+
+.feature-icon {
+  font-size: 1.2rem;
+}
+
+/* Action buttons */
+.preview-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.75rem;
+  border-radius: var(--dm-radius-md);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all var(--dm-transition);
+  border: none;
+  cursor: pointer;
+}
+
+.preview-btn--primary {
+  background: var(--dm-gradient);
+  color: white;
+  box-shadow: 0 4px 15px rgba(52, 224, 161, 0.3);
+}
+
+.preview-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(52, 224, 161, 0.4);
+}
+
+.preview-btn--secondary {
+  background: transparent;
+  color: var(--dm-white);
+  border: 2px solid var(--dm-border);
+}
+
+.preview-btn--secondary:hover {
+  border-color: var(--dm-mint);
+  color: var(--dm-mint);
+  transform: translateY(-2px);
+}
+
+.preview-note {
+  font-size: 0.875rem;
+  color: var(--dm-muted);
+  margin: 0;
+  font-style: italic;
+}
+
+/* Animations */
+@keyframes iconPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 30px rgba(52, 224, 161, 0.3);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px rgba(52, 224, 161, 0.5);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .preview-title {
+    font-size: 2rem;
+  }
+  
+  .preview-description {
+    font-size: 1rem;
+  }
+  
+  .preview-features {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  
+  .preview-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .preview-btn {
+    width: 100%;
+    max-width: 280px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .preview-icon {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .preview-title {
+    font-size: 1.75rem;
+  }
+  
+  .preview-description {
+    font-size: 0.9rem;
+  }
+}

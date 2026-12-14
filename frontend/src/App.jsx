@@ -13,6 +13,7 @@ import useMarketplace from './context/useMarketplace'
 import AnalyticsTracker from './components/seo/AnalyticsTracker'
 import SiteAssistantWidget from './components/ai-agent/SiteAssistantWidget'
 import LoadingScreen from './components/common/LoadingScreen'
+import BlurredPreviewOverlay from './components/common/BlurredPreviewOverlay'
 
 import { PageTransition, AnimatedRoutes } from './components/animations/PageTransition'
 
@@ -39,7 +40,7 @@ import PurchasesPage from './pages/PurchasesPage'
 //   publicly browsable briefly; checkout/orders still require auth
 //   or a guest token server-side. Do not tighten without UX review.
 // Protect marketplace pages.
-// Visitors can browse for 7 seconds before being redirected to login.
+// Non-logged-in users see blurred preview with professional mode message.
 function ProtectedRoute({ children }) {
   const { user, authLoading } = useMarketplace()
   const location = useLocation()
@@ -59,21 +60,32 @@ function ProtectedRoute({ children }) {
     return () => clearTimeout(timer)
   }, [authLoading, user])
 
+  // Disable animations when blurred
+  useEffect(() => {
+    if (!user?.isLoggedIn && !authLoading) {
+      document.body.classList.add('blurred-mode')
+    } else {
+      document.body.classList.remove('blurred-mode')
+    }
+
+    return () => {
+      document.body.classList.remove('blurred-mode')
+    }
+  }, [user, authLoading])
+
   if (authLoading) {
     return <LoadingScreen />
   }
 
-  if (!user?.isLoggedIn && !showAuth) {
-    return children
-  }
-
+  // Show blurred preview for non-logged-in users
   if (!user?.isLoggedIn) {
     return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location }}
-      />
+      <>
+        <div className="blurred-content">
+          {children}
+        </div>
+        <BlurredPreviewOverlay />
+      </>
     )
   }
 
