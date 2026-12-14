@@ -12,6 +12,7 @@ import MarketplaceProvider from './context/MarketplaceProvider'
 import useMarketplace from './context/useMarketplace'
 import AnalyticsTracker from './components/seo/AnalyticsTracker'
 import SiteAssistantWidget from './components/ai-agent/SiteAssistantWidget'
+import LoadingScreen from './components/common/LoadingScreen'
 
 import { PageTransition, AnimatedRoutes } from './components/animations/PageTransition'
 
@@ -59,13 +60,7 @@ function ProtectedRoute({ children }) {
   }, [authLoading, user])
 
   if (authLoading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    )
+    return <LoadingScreen />
   }
 
   if (!user?.isLoggedIn && !showAuth) {
@@ -91,13 +86,7 @@ function PublicAuthRoute() {
   const location = useLocation()
 
   if (authLoading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    )
+    return <LoadingScreen />
   }
 
   if (user?.isLoggedIn) {
