@@ -11,7 +11,7 @@ import {
 import { formatInr } from '../../utils/currency'
 import useMarketplace from '../../context/useMarketplace'
 import { useFlyingCartAnimation } from '../../hooks/useFlyingCartAnimation'
-import { ScrollReveal } from '../animations/ScrollReveal'
+import { CardReveal } from '../animations/ScrollReveal'
 import { toast } from '../../utils/toastBus'
 
 const cartShowerColors = ['#34e0a1', '#a78bfa', '#22d3ee', '#fbbf24', '#ffffff']
@@ -165,8 +165,10 @@ function PremiumProjectCard({ project, index, onBuyNow }) {
     }
   }
 
+  const direction = index % 2 === 0 ? 'left' : 'right'
+  
   return (
-    <ScrollReveal delay={(index % 6) * 0.08} distance={30} once={true}>
+    <CardReveal direction={direction} delay={(index % 6) * 0.08} duration={0.6}>
       <motion.div
         className="dm-project-card-wrapper"
         whileHover={{ y: -4 }}
@@ -335,7 +337,7 @@ function PremiumProjectCard({ project, index, onBuyNow }) {
           document.body
         )}
       </motion.div>
-    </ScrollReveal>
+    </CardReveal>
   )
 }
 

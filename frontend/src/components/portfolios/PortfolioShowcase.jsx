@@ -2,6 +2,7 @@ import { FaArrowRight, FaBolt, FaDesktop } from 'react-icons/fa'
 import { Link } from 'react-router-dom'
 import { Badge } from '../common/Feedback'
 import SectionHeading from '../common/SectionHeading'
+import { CardReveal } from '../animations/ScrollReveal'
 
 const portfolioSamples = {
   standard: [
@@ -41,40 +42,44 @@ const portfolioSamples = {
   ],
 }
 
-function SampleCard({ sample, premium }) {
+function SampleCard({ sample, premium, index = 0 }) {
+  const direction = index % 2 === 0 ? 'left' : 'right'
+  
   return (
-    <article className="dm-card h-100">
-      <div className="dm-portfolio-preview__screen p-4">
-        <div className="d-flex align-items-center justify-content-between mb-3">
-          {premium ? (
-            <FaBolt className="text-primary" size={24} />
-          ) : (
-            <FaDesktop className="text-primary" size={24} />
-          )}
+    <CardReveal direction={direction} delay={index * 0.1} duration={0.6}>
+      <article className="dm-card h-100">
+        <div className="dm-portfolio-preview__screen p-4">
+          <div className="d-flex align-items-center justify-content-between mb-3">
+            {premium ? (
+              <FaBolt className="text-primary" size={24} />
+            ) : (
+              <FaDesktop className="text-primary" size={24} />
+            )}
 
-          <span className="dm-preview-label">
-            Sample design
-          </span>
+            <span className="dm-preview-label">
+              Sample design
+            </span>
+          </div>
+
+          <div className="dm-card__body">
+            <h3 className="h5">{sample.title}</h3>
+            <p className="dm-muted small mb-0">
+              {sample.description}
+            </p>
+          </div>
         </div>
 
         <div className="dm-card__body">
-          <h3 className="h5">{sample.title}</h3>
-          <p className="dm-muted small mb-0">
-            {sample.description}
-          </p>
+          <div className="d-flex flex-wrap gap-2">
+            {sample.technologies.map((technology) => (
+              <Badge key={technology}>
+                {technology}
+              </Badge>
+            ))}
+          </div>
         </div>
-      </div>
-
-      <div className="dm-card__body">
-        <div className="d-flex flex-wrap gap-2">
-          {sample.technologies.map((technology) => (
-            <Badge key={technology}>
-              {technology}
-            </Badge>
-          ))}
-        </div>
-      </div>
-    </article>
+      </article>
+    </CardReveal>
   )
 }
 
@@ -101,11 +106,12 @@ function PortfolioCategoryShowcase({
       </div>
 
       <div className="row g-4">
-        {samples.map((sample) => (
+        {samples.map((sample, index) => (
           <div className="col-md-6 col-lg-4" key={sample.title}>
             <SampleCard
               sample={sample}
               premium={premium}
+              index={index}
             />
           </div>
         ))}

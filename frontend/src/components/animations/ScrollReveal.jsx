@@ -2,18 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 
 /**
- * Scroll reveal component using IntersectionObserver
- * Animates elements when they enter the viewport
+ * Optimized scroll reveal for sections - faster and smoother
  */
 export function ScrollReveal({
   children,
   className = '',
-  delay = 0,
   direction = 'up',
-  distance = 30,
-  duration = 0.6,
+  distance = 20,
+  duration = 0.5,
   once = true,
-  threshold = 0.1,
+  threshold = 0.05,
 }) {
   const [isVisible, setIsVisible] = useState(false)
   const ref = useRef(null)
@@ -33,7 +31,7 @@ export function ScrollReveal({
           setIsVisible(false)
         }
       },
-      { threshold, rootMargin: '0px 0px -50px 0px' }
+      { threshold, rootMargin: '0px 0px -30px 0px' }
     )
 
     observer.observe(element)
@@ -53,8 +51,80 @@ export function ScrollReveal({
   const variants = {
     hidden: {
       opacity: 0,
-      x: direction === 'left' ? distance : direction === 'right' ? -distance : 0,
       y: direction === 'up' ? distance : direction === 'down' ? -distance : 0,
+      x: 0,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      x: 0,
+    },
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      className={className}
+      initial="hidden"
+      animate={isVisible ? 'visible' : 'hidden'}
+      variants={variants}
+      transition={{
+        duration,
+        ease: [0.25, 0.46, 0.45, 0.94], // Faster ease curve
+      }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+/**
+ * Card animation component - slides from left or right
+ */
+export function CardReveal({
+  children,
+  className = '',
+  direction = 'left', // 'left' or 'right'
+  delay = 0,
+  duration = 0.6,
+  distance = 50,
+}) {
+  const [isVisible, setIsVisible] = useState(false)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true)
+          observer.unobserve(element)
+        }
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+    )
+
+    observer.observe(element)
+
+    return () => {
+      if (element) observer.unobserve(element)
+    }
+  }, [])
+
+  // Check for reduced motion preference
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>
+  }
+
+  const variants = {
+    hidden: {
+      opacity: 0,
+      x: direction === 'left' ? -distance : distance,
+      y: 0,
     },
     visible: {
       opacity: 1,
@@ -73,7 +143,7 @@ export function ScrollReveal({
       transition={{
         duration,
         delay,
-        ease: [0.4, 0, 0.2, 1],
+        ease: [0.25, 0.46, 0.45, 0.94],
       }}
     >
       {children}
@@ -82,9 +152,14 @@ export function ScrollReveal({
 }
 
 /**
- * Staggered children animation for lists/grids
+ * Staggered grid animation for cards - slides from alternating directions
  */
-export function StaggerContainer({ children, className = '', staggerDelay = 0.1 }) {
+export function CardGridReveal({
+  children,
+  className = '',
+  columns = 3,
+  staggerDelay = 0.1,
+}) {
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -95,16 +170,24 @@ export function StaggerContainer({ children, className = '', staggerDelay = 0.1 
     },
   }
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-        ease: [0.4, 0, 0.2, 1],
+  const getItemVariants = (index) => {
+    const isEven = index % 2 === 0
+    return {
+      hidden: {
+        opacity: 0,
+        x: isEven ? -50 : 50,
+        y: 0,
       },
-    },
+      visible: {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        transition: {
+          duration: 0.6,
+          ease: [0.25, 0.46, 0.45, 0.94],
+        },
+      },
+    }
   }
 
   return (
@@ -117,7 +200,7 @@ export function StaggerContainer({ children, className = '', staggerDelay = 0.1 
     >
       {Array.isArray(children)
         ? children.map((child, index) => (
-            <motion.div key={index} variants={itemVariants}>
+            <motion.div key={index} variants={getItemVariants(index)}>
               {child}
             </motion.div>
           ))

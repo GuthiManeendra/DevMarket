@@ -13,14 +13,15 @@ import { SecondaryButton } from '../common/Buttons'
 import { toast } from '../../utils/toastBus'
 import { getPortfolioPreviewImage } from '../../utils/portfolioPreview'
 import { useFlyingCartAnimation } from '../../hooks/useFlyingCartAnimation'
-import { ScrollReveal } from '../animations/ScrollReveal'
+import { CardReveal } from '../animations/ScrollReveal'
 
-function MarketplacePortfolioCard({ item }) {
+function MarketplacePortfolioCard({ item, index = 0 }) {
   const { addToCart, toggleWishlist, wishlist } = useMarketplace()
   const { buyNow } = useBuyNow()
   const { animateFlyToCart } = useFlyingCartAnimation()
   const [isAddingToCart, setIsAddingToCart] = useState(false)
   const previewRef = useRef(null)
+  const direction = index % 2 === 0 ? 'left' : 'right'
 
   const inWishlist = wishlist.some(
     (entry) => entry.id === item.id
@@ -96,7 +97,7 @@ function MarketplacePortfolioCard({ item }) {
   }
 
   return (
-    <ScrollReveal once={true} distance={20}>
+    <CardReveal direction={direction} delay={index * 0.1} duration={0.6}>
       <motion.article
         className="dm-card dm-market-card h-100"
         whileHover={{ y: -4 }}
@@ -196,8 +197,8 @@ function MarketplacePortfolioCard({ item }) {
           {isAddingToCart ? 'Adding...' : 'Add to cart'}
         </button>
       </div>
-    </motion.article>
-    </ScrollReveal>
+      </motion.article>
+    </CardReveal>
   )
 }
 

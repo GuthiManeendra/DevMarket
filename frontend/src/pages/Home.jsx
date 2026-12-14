@@ -26,28 +26,28 @@ function Home() {
       <main className="dm-home-page">
         <HomeNeuralField />
         <HeroSection />
-        <ScrollReveal once={true}>
+        <ScrollReveal once={true} direction="up" distance={20} duration={0.5}>
           <CategorySection />
         </ScrollReveal>
-        <ScrollReveal once={true} delay={0.1}>
+        <ScrollReveal once={true} direction="up" distance={20} duration={0.5}>
           <FeaturedProjects />
         </ScrollReveal>
-        <ScrollReveal once={true} delay={0.2}>
+        <ScrollReveal once={true} direction="up" distance={20} duration={0.5}>
           <PortfolioShowcase />
         </ScrollReveal>
-        <ScrollReveal once={true} delay={0.3}>
+        <ScrollReveal once={true} direction="up" distance={20} duration={0.5}>
           <WhyChooseUs />
         </ScrollReveal>
-        <ScrollReveal once={true} delay={0.4}>
+        <ScrollReveal once={true} direction="up" distance={20} duration={0.5}>
           <HowItWorks />
         </ScrollReveal>
-        <ScrollReveal once={true} delay={0.5}>
+        <ScrollReveal once={true} direction="up" distance={20} duration={0.5}>
           <OffersAndReviews />
         </ScrollReveal>
-        <ScrollReveal once={true} delay={0.6}>
+        <ScrollReveal once={true} direction="up" distance={20} duration={0.5}>
           <FAQ />
         </ScrollReveal>
-        <ScrollReveal once={true} delay={0.7}>
+        <ScrollReveal once={true} direction="up" distance={20} duration={0.5}>
           <section className="dm-home-cta">
             <div className="dm-container">
               <div className="dm-home-cta__inner">
