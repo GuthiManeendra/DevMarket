@@ -5,6 +5,7 @@ Django settings for config project.
 
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -74,7 +75,7 @@ if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
 # Public site URL used for canonical links, the XML sitemap, and as the
 # default allowed frontend origin for CORS/CSRF. Set per environment
 # (e.g. https://your-frontend.vercel.app in production).
-SITE_URL = os.getenv('SITE_URL', 'http://127.0.0.1:5173').rstrip('/')
+SITE_URL = os.getenv('SITE_URL', 'http://localhost:5173').rstrip('/')
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
@@ -112,6 +113,7 @@ INSTALLED_APPS = [
 
     'apps.core',
     'apps.ai_agent',
+    'apps.support',
     'apps.products',
     'apps.pricing',
     'apps.portfolios',
@@ -303,15 +305,72 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'ai_chat': '20/hour',
         'ai_lead': '5/hour',
+        'support_session': '15/hour',
+        'support_chat': '30/hour',
+        'support_handoff': '5/hour',
+        'support_voice': '3/hour',
     },
 }
 
-AI_AGENT_API_KEY = os.getenv('AI_AGENT_API_KEY', '')
-AI_AGENT_API_URL = os.getenv(
-    'AI_AGENT_API_URL',
-    'https://api.openai.com/v1/chat/completions',
-)
-AI_AGENT_MODEL = os.getenv('AI_AGENT_MODEL', 'gpt-4o-mini')
+OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://localhost:11434').rstrip('/')
+OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'llama3.2:latest')
+try:
+    OLLAMA_TIMEOUT = int(os.getenv('OLLAMA_TIMEOUT', '180'))
+except ValueError as error:
+    raise ImproperlyConfigured('OLLAMA_TIMEOUT must be an integer.') from error
+if not 15 <= OLLAMA_TIMEOUT <= 300:
+    raise ImproperlyConfigured(
+        'OLLAMA_TIMEOUT must be between 15 and 300 seconds.'
+    )
+
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '').strip()
+OPENAI_API_BASE_URL = os.getenv(
+    'OPENAI_API_BASE_URL',
+    'https://api.openai.com/v1',
+).rstrip('/')
+OPENAI_CHAT_MODEL = os.getenv('OPENAI_CHAT_MODEL', 'gpt-4.1-mini')
+OPENAI_REALTIME_MODEL = os.getenv('OPENAI_REALTIME_MODEL', 'gpt-live-1.1')
+try:
+    OPENAI_TIMEOUT = int(os.getenv('OPENAI_TIMEOUT', '30'))
+except ValueError as error:
+    raise ImproperlyConfigured('OPENAI_TIMEOUT must be an integer.') from error
+if not 5 <= OPENAI_TIMEOUT <= 120:
+    raise ImproperlyConfigured(
+        'OPENAI_TIMEOUT must be between 5 and 120 seconds.'
+    )
+
+GOOGLE_SHEETS_API_URL = os.getenv('GOOGLE_SHEETS_API_URL', '').strip()
+GOOGLE_SHEETS_API_SHARED_SECRET = os.getenv(
+    'GOOGLE_SHEETS_API_SHARED_SECRET',
+    '',
+).strip()
+if bool(GOOGLE_SHEETS_API_URL) != bool(GOOGLE_SHEETS_API_SHARED_SECRET):
+    raise ImproperlyConfigured(
+        'GOOGLE_SHEETS_API_URL and GOOGLE_SHEETS_API_SHARED_SECRET must be configured together.'
+    )
+try:
+    GOOGLE_SHEETS_API_TIMEOUT = int(
+        os.getenv('GOOGLE_SHEETS_API_TIMEOUT', '12')
+    )
+except ValueError as error:
+    raise ImproperlyConfigured(
+        'GOOGLE_SHEETS_API_TIMEOUT must be an integer.'
+    ) from error
+if not 5 <= GOOGLE_SHEETS_API_TIMEOUT <= 30:
+    raise ImproperlyConfigured(
+        'GOOGLE_SHEETS_API_TIMEOUT must be between 5 and 30 seconds.'
+    )
+if GOOGLE_SHEETS_API_URL:
+    sheets_api_url = urlparse(GOOGLE_SHEETS_API_URL)
+    if (
+        sheets_api_url.scheme != 'https'
+        or sheets_api_url.hostname != 'script.google.com'
+        or not sheets_api_url.path.startswith('/macros/s/')
+        or not sheets_api_url.path.endswith('/exec')
+    ):
+        raise ImproperlyConfigured(
+            'GOOGLE_SHEETS_API_URL must be an HTTPS Google Apps Script Web App URL.'
+        )
 
 
 # --------------------------------------------------
@@ -342,6 +401,12 @@ CORS_ALLOWED_ORIGINS = [
 # reach the API. Additional origins can be added via CORS_ALLOWED_ORIGINS.
 if SITE_URL and SITE_URL not in CORS_ALLOWED_ORIGINS:
     CORS_ALLOWED_ORIGINS.append(SITE_URL)
+
+CSRF_COOKIE_SAMESITE = os.getenv(
+    'CSRF_COOKIE_SAMESITE',
+    'Lax' if DEBUG else 'None',
+)
+CSRF_COOKIE_SECURE = not DEBUG
 
 
 # --------------------------------------------------
@@ -433,6 +498,9 @@ RAZORPAY_WEBHOOK_SECRET = os.getenv(
 WHATSAPP_ACCESS_TOKEN = os.getenv('WHATSAPP_ACCESS_TOKEN', '')
 WHATSAPP_PHONE_NUMBER_ID = os.getenv('WHATSAPP_PHONE_NUMBER_ID', '')
 WHATSAPP_ADMIN_NUMBER = os.getenv('WHATSAPP_ADMIN_NUMBER', '')
+WHATSAPP_PUBLIC_NUMBER = os.getenv('WHATSAPP_PUBLIC_NUMBER', '')
+WHATSAPP_APP_SECRET = os.getenv('WHATSAPP_APP_SECRET', '')
+WHATSAPP_WEBHOOK_VERIFY_TOKEN = os.getenv('WHATSAPP_WEBHOOK_VERIFY_TOKEN', '')
 
 # Template details – must match exactly what is approved in Meta Business Manager
 WHATSAPP_TEMPLATE_NAME = 'devmarket_new_registration'

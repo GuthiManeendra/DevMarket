@@ -1,45 +1,70 @@
-# Website AI assistant
+# Repohaus AI support agent
 
-The floating Repohaus assistant runs inside the React app. Chat messages go to
-Django and then to a configurable OpenAI-compatible chat-completions API; the
-provider key is never sent to the browser. The assistant receives only currently
-published project and portfolio catalog entries. Inquiries are stored in the
-Django database only after the visitor completes the inquiry form and gives
-consent. Chat transcripts are kept in widget memory and are not saved by this
-app.
+The floating React widget uses the Django support API for website chat, browser
+voice, and human handoff. Django retrieves published catalog/admin knowledge and
+optionally matched public facts from Google Sheets through the signed Apps
+Script integration in [google-sheets-support-knowledge.md](google-sheets-support-knowledge.md).
+The same support answer service and knowledge context are used for WhatsApp
+webhooks. OpenAI and Meta credentials remain server-side. The widget still
+opens automatically after login.
 
-## Configure the AI provider
+The assistant uses published catalog details, published admin knowledge, and
+published Google Sheet entries only. Configure actual business facts and
+pricing; it must report when information is missing instead of inventing it.
 
-Add these values to the repository root `.env` file and restart Django:
+Website and WhatsApp messages are stored as support conversations in Django.
+Anonymous website conversations use a hashed access token; voice audio is not
+stored, and a text transcript is retained only after explicit consent. Human
+requests and published knowledge are manageable in Django Admin. Real provider
+connectivity requires owner-provisioned OpenAI, Meta, and Google Apps Script
+credentials; mocked local tests do not represent live provider verification.
 
-```dotenv
-AI_AGENT_API_KEY=your-provider-api-key
-AI_AGENT_API_URL=https://api.openai.com/v1/chat/completions
-AI_AGENT_MODEL=gpt-4o-mini
-```
+## Support APIs
 
-The URL and model can be changed to another OpenAI-compatible provider. Do not
-add the API key to any `VITE_*` frontend variable.
+- `GET /api/support/health/` — readiness flags and the frontend CSRF token.
+- `POST /api/support/chat/` — grounded website chat and stored conversation
+  messages.
+- `POST /api/support/voice/session/` — server-authorized OpenAI WebRTC SDP
+  exchange.
+- `POST /api/support/voice/session/end/` — ends a voice call and saves an
+  opted-in transcript.
+- `POST /api/support/human-handoff/` — consent-checked human support queue.
+- `GET /api/support/conversations/mine/` — authenticated user's conversations.
+- `GET|POST /api/whatsapp/webhook/` — Meta webhook verification and signed
+  message processing.
 
-## Apply database migration
+The Apps Script URL is configured with `GOOGLE_SHEETS_API_URL`; the matching
+HMAC secret is `GOOGLE_SHEETS_API_SHARED_SECRET`. Both are backend-only. Keep
+Google Sheet rows unpublished unless their contents are approved for all
+visitors.
+
+## Legacy Ollama assistant endpoint
+
+The separate legacy `/api/ai-chat/` endpoint still supports local Ollama
+inference. It is not the backend used by the current support widget.
+
+Install Ollama for Windows from [ollama.com/download](https://ollama.com/download).
+For this legacy endpoint, start Ollama and pull the model:
 
 ```powershell
-cd backend
-python manage.py migrate
+ollama serve
+ollama pull llama3.2
 ```
 
-Submitted inquiries are reviewed in Django Admin under **AI assistant leads**.
-The anonymous chat endpoint is limited to 20 requests per hour per client IP;
-lead submissions are limited to 5 per hour. Adjust the `ai_chat` and `ai_lead`
-rates in `backend/config/settings.py` to tune them.
+Configure its private server URL and model only if you use `/api/ai-chat/`:
 
-## Endpoints
+```dotenv
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=llama3.2:latest
+OLLAMA_TIMEOUT=180
+SITE_URL=http://localhost:5173
+CSRF_TRUSTED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+```
 
-- `POST /api/assistant/chat/` accepts up to 16 recent `{role, content}` messages.
-- `POST /api/assistant/leads/` validates consent and saves the structured
-  project, purchase, or portfolio inquiry.
+`OLLAMA_TIMEOUT` is the response timeout in seconds. The 180-second default
+allows time for a local model's first load on slower hardware; adjust it for
+your server if needed (valid range: 15-300 seconds).
 
-The widget warns visitors not to share passwords or payment details and
-discloses that chat messages are processed by the configured AI provider. The
-system prompt and company behavior rules live in
-`backend/apps/ai_agent/prompts.py`.
+Do not expose port `11434` publicly or put Ollama configuration in a `VITE_*`
+variable. The prior AI Agent endpoints and inquiry documentation remain in
+`backend/apps/ai_agent/` and are independent of the new support APIs.

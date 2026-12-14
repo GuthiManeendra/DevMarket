@@ -58,7 +58,13 @@ function MarketplaceProvider({ children }) {
       }
 
       try {
-        const response = await api.get('/auth/me/')
+        // Add timeout to prevent hanging if backend is slow
+        const response = await Promise.race([
+          api.get('/auth/me/'),
+          new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Auth check timeout')), 3000)
+          )
+        ])
 
         if (!active) return
 
@@ -76,7 +82,7 @@ function MarketplaceProvider({ children }) {
       } catch (error) {
         if (!active) return
 
-        // Invalid token: clear the previous login.
+        // Invalid token or timeout: clear the previous login
         localStorage.removeItem(AUTH_TOKEN_KEY)
         localStorage.removeItem(AUTH_USER_KEY)
 

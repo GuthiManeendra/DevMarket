@@ -31,14 +31,19 @@ DevMarket/
 │   │   ├── payments/
 │   │   ├── portfolios/
 │   │   ├── products/
+│   │   ├── support/
 │   │   └── users/
 │   ├── config/
 │   ├── .venv/
 │   ├── manage.py
 │   └── requirements.txt
 ├── .env.example
+├── integrations/
+│   └── google-apps-script/
+│       └── Code.gs
 ├── docs/
-│   └── backend-setup.md
+│   ├── backend-setup.md
+│   └── google-sheets-support-knowledge.md
 └── README.md
 ```
 
@@ -95,9 +100,11 @@ The endpoint returns `database: "connected"` only after Django successfully open
 
 ## Website AI assistant
 
-The floating chat assistant uses a server-side AI provider key and stores
-inquiries only after visitor consent. Configure the provider, migrate, and review
-inquiries in Django Admin as described in [docs/ai-agent.md](docs/ai-agent.md).
+The floating support widget uses a Django API for AI chat, WhatsApp, voice, and
+human handoff. Its optional signed Google Sheets knowledge source is configured
+and tested as described in [docs/google-sheets-support-knowledge.md](docs/google-sheets-support-knowledge.md);
+support channel setup and the legacy Ollama endpoint are covered in
+[docs/ai-agent.md](docs/ai-agent.md).
 
 ## Troubleshooting
 

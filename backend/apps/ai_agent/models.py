@@ -11,8 +11,12 @@ class AgentLead(models.Model):
     name = models.CharField(max_length=150)
     email = models.EmailField()
     phone = models.CharField(max_length=40, blank=True)
+    company = models.CharField(max_length=180, blank=True)
+    service_required = models.CharField(max_length=180, blank=True)
+    project_description = models.TextField(max_length=2000, blank=True)
     requirements = models.TextField(max_length=5000)
     budget = models.CharField(max_length=120, blank=True)
+    timeline = models.CharField(max_length=120, blank=True)
     product = models.CharField(max_length=220, blank=True)
     privacy_consent = models.BooleanField(default=False)
     status = models.CharField(

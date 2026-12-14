@@ -59,7 +59,13 @@ function ProtectedRoute({ children }) {
   }, [authLoading, user])
 
   if (authLoading) {
-    return null
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    )
   }
 
   if (!user?.isLoggedIn && !showAuth) {
@@ -85,7 +91,13 @@ function PublicAuthRoute() {
   const location = useLocation()
 
   if (authLoading) {
-    return null
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    )
   }
 
   if (user?.isLoggedIn) {
