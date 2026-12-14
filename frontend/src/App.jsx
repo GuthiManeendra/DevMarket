@@ -30,6 +30,13 @@ import PortfolioDetailsPage from './pages/PortfolioDetailsPage'
 import ProjectDetailsPage from './pages/ProjectDetailsPage'
 import ProjectsPage from './pages/ProjectsPage'
 import PurchasesPage from './pages/PurchasesPage'
+import AdminLayout from './components/admin/AdminLayout'
+import AdminDashboard from './pages/admin/AdminDashboard'
+import AdminProducts from './pages/admin/AdminProducts'
+import AdminOrders from './pages/admin/AdminOrders'
+import AdminUsers from './pages/admin/AdminUsers'
+import AdminAnalytics from './pages/admin/AdminAnalytics'
+import AdminSettings from './pages/admin/AdminSettings'
 
 // Route access model (Repohaus):
 //   Public:  /login, /register
@@ -90,6 +97,27 @@ function ProtectedRoute({ children }) {
   }
 
   return children
+}
+
+// Admin-only route protection
+function AdminRoute({ children }) {
+  const { user, authLoading } = useMarketplace()
+  const location = useLocation()
+
+  if (authLoading) {
+    return <LoadingScreen />
+  }
+
+  if (!user?.isLoggedIn) {
+    return <Navigate to="/login" replace state={{ from: location }} />
+  }
+
+  // Check if user is admin (you may need to adjust this based on your user model)
+  if (!user?.is_staff && !user?.is_superuser) {
+    return <Navigate to="/" replace />
+  }
+
+  return <AdminLayout>{children}</AdminLayout>
 }
 
 // Login and registration routes.
@@ -219,6 +247,56 @@ function AppRoutes() {
           <ProtectedRoute>
             <PageTransition><PurchasesPage /></PageTransition>
           </ProtectedRoute>
+        }
+      />
+
+      {/* Admin routes */}
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <PageTransition><AdminDashboard /></PageTransition>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/products"
+        element={
+          <AdminRoute>
+            <PageTransition><AdminProducts /></PageTransition>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/orders"
+        element={
+          <AdminRoute>
+            <PageTransition><AdminOrders /></PageTransition>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <AdminRoute>
+            <PageTransition><AdminUsers /></PageTransition>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/analytics"
+        element={
+          <AdminRoute>
+            <PageTransition><AdminAnalytics /></PageTransition>
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/settings"
+        element={
+          <AdminRoute>
+            <PageTransition><AdminSettings /></PageTransition>
+          </AdminRoute>
         }
       />
 
