@@ -118,6 +118,11 @@ function MainNavbar() {
                   <span className="dm-nav-link text-white fw-bold d-inline-flex align-items-center gap-1">
                     <FaUserCircle size={18} /> {user.name}
                   </span>
+                  {(user.is_staff || user.is_superuser) && (
+                    <NavLink className="dm-nav-link dm-nav-link--admin" to="/admin">
+                      Admin
+                    </NavLink>
+                  )}
                   <NavLink className="dm-nav-link" to="/purchases">
                     Purchases
                   </NavLink>
