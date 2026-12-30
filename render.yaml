@@ -24,6 +24,8 @@ services:
         value: https://frontend-nine-green-23.vercel.app
       - key: CSRF_TRUSTED_ORIGINS
         value: https://frontend-nine-green-23.vercel.app
+      - key: DJANGO_ALLOWED_HOSTS
+        value: "127.0.0.1,localhost,.onrender.com"
 
 databases:
   - name: devmarket-db

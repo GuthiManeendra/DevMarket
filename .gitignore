@@ -5,6 +5,7 @@
 
 !.env.example
 !frontend/.env.example
+!frontend/.env.production
 
 backend/.venv/
 backend/__pycache__/
