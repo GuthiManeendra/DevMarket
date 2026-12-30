@@ -8,6 +8,7 @@ const api = axios.create({
     Accept: 'application/json',
     'Content-Type': 'application/json',
   },
+  timeout: 10000, // 10 second timeout
 })
 
 // Attach the Django REST framework token so authenticated endpoints
@@ -19,5 +20,18 @@ api.interceptors.request.use((config) => {
   }
   return config
 })
+
+// Handle authentication errors globally
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Clear invalid token
+      window.localStorage.removeItem(AUTH_TOKEN_KEY)
+      window.localStorage.removeItem('devmarket_auth_user')
+    }
+    return Promise.reject(error)
+  }
+)
 
 export default api

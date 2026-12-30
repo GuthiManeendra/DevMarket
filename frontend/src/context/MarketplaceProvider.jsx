@@ -90,7 +90,7 @@ function MarketplaceProvider({ children }) {
         if (!active) return
 
         // Invalid token or timeout: clear the previous login
-        console.error('Auth verification failed:', error.message)
+        console.error('Auth verification failed:', error.message || error)
         localStorage.removeItem(AUTH_TOKEN_KEY)
         localStorage.removeItem(AUTH_USER_KEY)
 

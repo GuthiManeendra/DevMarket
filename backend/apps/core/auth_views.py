@@ -150,51 +150,63 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        email = request.data.get('email', '').strip().lower()
-        password = request.data.get('password', '')
+        try:
+            email = request.data.get('email', '').strip().lower()
+            password = request.data.get('password', '')
 
-        if not email or not password:
-            return Response(
-                {'message': 'Email and password are required.'},
-                status=status.HTTP_400_BAD_REQUEST,
+            if not email or not password:
+                return Response(
+                    {'message': 'Email and password are required.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            user = User.objects.filter(email__iexact=email).first()
+
+            if not user:
+                return Response(
+                    {'message': 'Invalid email or password.'},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
+
+            authenticated_user = authenticate(
+                request,
+                username=user.username,
+                password=password,
             )
 
-        user = User.objects.filter(email__iexact=email).first()
+            if authenticated_user is None:
+                return Response(
+                    {'message': 'Invalid email or password.'},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
 
-        if not user:
-            return Response(
-                {'message': 'Invalid email or password.'},
-                status=status.HTTP_401_UNAUTHORIZED,
+            token, _ = Token.objects.get_or_create(
+                user=authenticated_user
             )
 
-        authenticated_user = authenticate(
-            request,
-            username=user.username,
-            password=password,
-        )
-
-        if authenticated_user is None:
+            return Response({
+                'message': 'Login successful.',
+                'token': token.key,
+                'user': user_response_data(authenticated_user),
+            })
+        except Exception as e:
+            logger.error(f"Login error: {e}")
             return Response(
-                {'message': 'Invalid email or password.'},
-                status=status.HTTP_401_UNAUTHORIZED,
+                {'message': 'An error occurred during login. Please try again.'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
-
-        token, _ = Token.objects.get_or_create(
-            user=authenticated_user
-        )
-
-        return Response({
-            'message': 'Login successful.',
-            'token': token.key,
-            'user': user_response_data(authenticated_user),
-        })
 
 
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        request.auth.delete()
+        try:
+            if request.auth:
+                request.auth.delete()
+        except Exception as e:
+            logger.error(f"Error during logout: {e}")
+            # Continue with logout even if token deletion fails
 
         return Response({
             'message': 'Logout successful.',
