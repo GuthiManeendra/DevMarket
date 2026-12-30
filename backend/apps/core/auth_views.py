@@ -205,6 +205,13 @@ class CurrentUserView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response({
-            'user': user_response_data(request.user),
-        })
+        try:
+            return Response({
+                'user': user_response_data(request.user),
+            })
+        except Exception as e:
+            logger.error(f"Error fetching current user: {e}")
+            return Response(
+                {'message': 'Failed to fetch user data'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )

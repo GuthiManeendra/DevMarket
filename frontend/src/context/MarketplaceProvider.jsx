@@ -61,15 +61,22 @@ function MarketplaceProvider({ children }) {
         // Add timeout to prevent hanging if backend is slow
         const response = await Promise.race([
           api.get('/auth/me/'),
-          new Promise((_, reject) => 
-            setTimeout(() => reject(new Error('Auth check timeout')), 3000)
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Auth check timeout')), 5000)
           )
         ])
 
         if (!active) return
 
+        // Handle both response.data.user and response.data structures
+        const userData = response.data?.user || response.data
+
+        if (!userData) {
+          throw new Error('Invalid user data received')
+        }
+
         const authenticatedUser = {
-          ...response.data.user,
+          ...userData,
           isLoggedIn: true,
         }
 
@@ -83,6 +90,7 @@ function MarketplaceProvider({ children }) {
         if (!active) return
 
         // Invalid token or timeout: clear the previous login
+        console.error('Auth verification failed:', error.message)
         localStorage.removeItem(AUTH_TOKEN_KEY)
         localStorage.removeItem(AUTH_USER_KEY)
 
